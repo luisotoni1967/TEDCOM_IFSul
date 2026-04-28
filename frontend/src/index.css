@@ -105,6 +105,19 @@ p {
   margin-bottom: 8px;
 }
 
+.splash-orientadores {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--nevoa);
+  margin-bottom: 8px;
+  line-height: 1.7;
+}
+
+.splash-orientadores strong {
+  font-weight: 500;
+  color: var(--tinta);
+}
+
 .splash-institution {
   font-family: var(--font-sans);
   font-size: 13px;

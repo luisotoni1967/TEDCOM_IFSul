@@ -38,6 +38,11 @@ export default function SplashPage({ onEnter }) {
           Estratégias para a construção de ecossistemas criativos no ensino de Design
         </p>
         <p className="splash-author">Ana Cristina Rodrigues Silva</p>
+        <p className="splash-orientadores" data-testid="splash-orientadores">
+          <span><strong>Orientação:</strong> Prof. Dr. Luís Otoni Meireles Ribeiro</span>
+          <br />
+          <span><strong>Coorientação:</strong> Prof. Dr. Igor Radtke Bederode</span>
+        </p>
         <p className="splash-institution">IFSul — Campus Pelotas | 2026</p>
         <button
           className="splash-btn"
