@@ -1,0 +1,47 @@
+{
+  "summary": "Comprehensive frontend testing of the 'Cultivar a colaboração docente' static React guide. 44/46 checks passed. Hero, sidebar (7 items), navigation, theme toggle, print, expandable, pull-quotes, mobile menu, all data-testids, and academic content (1.1, Quadro 1/2/3) are all OK. Two real bugs found: (1) progress-bar never updates on scroll because main is not actually scrollable (window scrolls instead); (2) checklist localStorage persistence is broken on page reload — saved checks/notes are overwritten by initial empty state.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Header progress bar",
+        "issue": "Reading-progress indicator stays at 0% during scroll. Root cause: the <main> element (mainRef) is not the actual scroll container — its scrollHeight (3162) === clientHeight (3162) and scrollTop stays 0. The whole page (window/body) scrolls instead, so the scroll listener attached to mainRef never fires. Outer right column uses min-h-screen + flex-1 which lets main grow beyond viewport instead of being clipped.",
+        "selector": "[data-testid=\"progress-bar\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "Section7Fechamento checklist persistence",
+        "issue": "Saved checks/notes vanish after page reload. localStorage key 'guia-colab-checklist-v1' is overwritten with {\"checks\":{},\"notes\":{}} on mount BEFORE the load-effect runs in a way that survives. Root cause: useState({}) initial + a useEffect with deps [checks, notes] writes the empty initial state to localStorage immediately on mount; combined with React.StrictMode double-invocation (effects run twice in dev) and the fact that Section7 is also mounted inside the print-only div on the Hero view, the values get clobbered. Confirmed: BEFORE reload localStorage = {\"checks\":{\"cultivado\":true},\"notes\":{\"cultivado\":\"Minha nota de teste\"}}; IMMEDIATELY AFTER reload (before user interaction) localStorage = {\"checks\":{},\"notes\":{}}.",
+        "selector": "[data-testid=\"checklist-note-cultivado\"]",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix progress-bar: either make <main> the scroll container by clipping the right column (e.g., h-screen overflow-hidden on the right column wrapper so main's overflow-y-auto actually scrolls), or change the scroll listener in App.js to use the window/document scroll position.",
+    "Fix checklist persistence in /app/frontend/src/sections/Section7Fechamento.jsx: use lazy initial state, e.g. useState(() => JSON.parse(localStorage.getItem('guia-colab-checklist-v1'))?.checks || {}) for both checks and notes, and remove the loader useEffect — this avoids the StrictMode double-mount overwrite race. Also consider not duplicating Section7 inside the print-only block (skip sections that own localStorage state) or guard the save effect with an isHydrated ref so it doesn't write the initial empty value."
+  ],
+  "critical_code_review_comments": [
+    "App.js mounts EVERY section inside the print-only div for printing. This causes all section components (including stateful Section7Fechamento) to mount even when the user is on Hero, doubling effect runs and risking state-vs-localStorage races. Consider deferring print rendering until window.print is invoked, or rendering print sections without their interactive/effectful logic.",
+    "App.js progress logic assumes <main> is the scroll container, but the layout actually lets the body scroll. Bug surface area would shrink by removing min-h-screen on the right column or listening to window scroll.",
+    "Section7Fechamento reads/writes localStorage via two separate useEffects — the writer fires once on mount with the empty initial state; should use lazy useState initializer to avoid this anti-pattern.",
+    "React.StrictMode is enabled in index.js (good) but the code patterns above are not StrictMode-safe."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (frontend only)", "frontend": "96% (44/46 checks)"},
+  "test_credentials": "n/a",
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Frontend-only React app. Public URL https://guia-colaborativo-ui.preview.emergentagent.com. localStorage keys: guia-colab-theme, guia-colab-section, guia-colab-checklist-v1. To reproduce checklist bug: visit fechamento, toggle a checkbox, type a note, reload page, navigate back to fechamento — note will be empty. To reproduce progress bug: visit any section, scroll using mouse wheel — progress-bar width stays at 0%. All other items in the request (sidebar 7 items, section data-testids, hero start, theme toggle, PDF print, Quadros 1/2/3, expandable, pull-quotes E1/E3/E5/E9, mobile menu open, btn-revisitar, nav-prev/next) work correctly.",
+  "rca_of_the_issue": {
+    "progress_bar": "Layout uses min-h-screen on right column; main has overflow-y-auto + flex-1 but its parent grows with content, so main never internally scrolls. The window scrolls the body. App.js attaches the scroll listener to mainRef.current, which never fires.",
+    "checklist_persistence": "Two-useEffect pattern (one to load, one to save with [checks,notes] deps) + initial state {} causes the save effect to overwrite localStorage with empty values on mount. React.StrictMode double-mount and a duplicate Section7 instance in the print-only wrapper amplify the race. Fix with lazy useState initializer that reads from localStorage at construction time."
+  }
+}

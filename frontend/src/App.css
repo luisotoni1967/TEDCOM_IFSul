@@ -1,0 +1,4 @@
+/* App-level component animations only */
+.App {
+  min-height: 100vh;
+}

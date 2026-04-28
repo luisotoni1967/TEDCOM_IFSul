@@ -1,0 +1,268 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Editorial typography from Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@300;400;500;600;700&display=swap");
+
+@layer base {
+  :root {
+    /* Light theme — ivory background, deep petrol/graphite text */
+    --background: 44 38% 94%;        /* #F6F3EA ivory */
+    --foreground: 0 0% 14%;          /* #242424 graphite */
+    --card: 40 33% 98%;              /* near white cream */
+    --card-foreground: 0 0% 14%;
+    --popover: 40 33% 98%;
+    --popover-foreground: 0 0% 14%;
+    --primary: 210 64% 23%;          /* #163A5F petrol */
+    --primary-foreground: 44 38% 94%;
+    --secondary: 154 21% 53%;        /* #6FA08A sage */
+    --secondary-foreground: 0 0% 14%;
+    --muted: 40 25% 88%;
+    --muted-foreground: 0 0% 32%;
+    --accent: 17 51% 54%;            /* #C86B4A terracota */
+    --accent-foreground: 44 38% 94%;
+    --destructive: 17 51% 54%;
+    --destructive-foreground: 44 38% 94%;
+    --border: 210 25% 80%;
+    --input: 210 25% 80%;
+    --ring: 210 64% 23%;
+    --ocre: 41 65% 55%;              /* #D9A441 */
+    --radius: 0.6rem;
+  }
+
+  .dark {
+    /* Dark theme — deep petrol night with warm accents */
+    --background: 213 50% 8%;        /* deep petrol night */
+    --foreground: 44 38% 94%;        /* ivory */
+    --card: 213 45% 11%;
+    --card-foreground: 44 38% 94%;
+    --popover: 213 45% 11%;
+    --popover-foreground: 44 38% 94%;
+    --primary: 154 30% 65%;          /* sage lighter */
+    --primary-foreground: 213 50% 8%;
+    --secondary: 213 40% 18%;
+    --secondary-foreground: 44 38% 94%;
+    --muted: 213 30% 16%;
+    --muted-foreground: 40 20% 75%;
+    --accent: 17 65% 64%;            /* terracota lighter */
+    --accent-foreground: 213 50% 8%;
+    --destructive: 17 65% 64%;
+    --destructive-foreground: 213 50% 8%;
+    --border: 213 30% 22%;
+    --input: 213 30% 22%;
+    --ring: 154 30% 65%;
+    --ocre: 41 75% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter", system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Fraunces", "Merriweather", Georgia, serif;
+    font-feature-settings: "ss01";
+    letter-spacing: -0.01em;
+  }
+
+  /* Subtle paper grain via SVG noise */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .dark body::before {
+    opacity: 0.08;
+    mix-blend-mode: screen;
+  }
+
+  ::selection {
+    background-color: #6FA08A;
+    color: #F6F3EA;
+  }
+}
+
+@layer components {
+  /* Editorial reading column */
+  .reading-col {
+    max-width: 760px;
+  }
+
+  /* Pull-quote / blockquote editorial style */
+  .pull-quote {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 1.35rem;
+    line-height: 1.55;
+    color: hsl(var(--foreground));
+    border-left: 3px solid #C86B4A;
+    background: linear-gradient(90deg, rgba(200,107,74,0.06), transparent 70%);
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+    margin: 1.5rem 0;
+  }
+
+  .dark .pull-quote {
+    background: linear-gradient(90deg, rgba(200,107,74,0.12), transparent 70%);
+  }
+
+  /* Editorial body prose */
+  .prose-editorial p {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    margin: 1rem 0;
+    color: hsl(var(--foreground));
+  }
+
+  .prose-editorial p strong {
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+  .dark .prose-editorial p strong {
+    color: #9DC2B1;
+  }
+
+  .prose-editorial em {
+    font-style: italic;
+    color: hsl(var(--foreground));
+  }
+
+  /* Section ornament — small tag above titles */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: "Inter", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #6FA08A;
+  }
+  .dark .eyebrow {
+    color: #9DC2B1;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  /* Cards */
+  .card-soft {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.85rem;
+    transition: transform 220ms cubic-bezier(0.22,1,0.36,1), box-shadow 220ms;
+  }
+  .card-soft:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -24px rgba(22,58,95,0.25);
+  }
+
+  /* Glass sidebar */
+  .glass {
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+  }
+
+  /* Sidebar nav item */
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 0.55rem;
+    font-size: 0.92rem;
+    line-height: 1.35;
+    color: rgba(246, 243, 234, 0.78);
+    cursor: pointer;
+    transition: background-color 200ms, color 200ms;
+    text-align: left;
+  }
+  .nav-item:hover {
+    background-color: rgba(246, 243, 234, 0.06);
+    color: #F6F3EA;
+  }
+  .nav-item.active {
+    background-color: rgba(111, 160, 138, 0.18);
+    color: #F6F3EA;
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 3px;
+    border-radius: 2px;
+    background: #D9A441;
+  }
+  .nav-item .nav-num {
+    font-family: "Fraunces", serif;
+    font-size: 0.8rem;
+    color: #D9A441;
+    margin-top: 0.1rem;
+    flex: 0 0 auto;
+    width: 1.1rem;
+  }
+
+  /* Custom scrollbar */
+  .nice-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+  .nice-scroll::-webkit-scrollbar-thumb {
+    background: rgba(111, 160, 138, 0.35);
+    border-radius: 4px;
+  }
+  .nice-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(111, 160, 138, 0.6);
+  }
+
+  /* Print styles for PDF export */
+  @media print {
+    body::before { display: none; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .print-section { page-break-inside: avoid; }
+    main { padding: 0 !important; }
+    .reading-col { max-width: 100% !important; }
+    h1, h2, h3 { page-break-after: avoid; }
+    .card-soft { box-shadow: none !important; border: 1px solid #ccc !important; }
+  }
+  .print-only { display: none; }
+}
+
+@layer utilities {
+  .bg-grain {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.4'/></svg>");
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .anim-delay-1 { animation-delay: 80ms; }
+  .anim-delay-2 { animation-delay: 160ms; }
+  .anim-delay-3 { animation-delay: 240ms; }
+  .anim-delay-4 { animation-delay: 320ms; }
+}
