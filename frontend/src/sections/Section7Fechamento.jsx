@@ -17,21 +17,29 @@ const CHECKLIST = [
 const STORAGE_KEY = "guia-colab-checklist-v1";
 
 export default function Section7Fechamento({ onRevisitar }) {
-  const [checks, setChecks] = useState({});
-  const [notes, setNotes] = useState({});
-
-  useEffect(() => {
+  const [checks, setChecks] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        setChecks(parsed.checks || {});
-        setNotes(parsed.notes || {});
-      }
-    } catch (_) {}
-  }, []);
+      return raw ? JSON.parse(raw).checks || {} : {};
+    } catch (_) {
+      return {};
+    }
+  });
+  const [notes, setNotes] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw).notes || {} : {};
+    } catch (_) {
+      return {};
+    }
+  });
+  const hydratedRef = React.useRef(false);
 
   useEffect(() => {
+    if (!hydratedRef.current) {
+      hydratedRef.current = true;
+      return;
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ checks, notes }));
   }, [checks, notes]);
 

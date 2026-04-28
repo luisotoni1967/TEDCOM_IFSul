@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "@/App.css";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
@@ -30,7 +30,6 @@ function App() {
   const [theme, setTheme] = useState("light");
   const [menuOpen, setMenuOpen] = useState(false);
   const [progress, setProgress] = useState(0);
-  const mainRef = useRef(null);
 
   /* THEME */
   useEffect(() => {
@@ -53,27 +52,23 @@ function App() {
     localStorage.setItem(SECTION_KEY, active);
   }, [active]);
 
-  /* PROGRESS — track scroll within main content */
+  /* PROGRESS — track window scroll */
   const handleScroll = useCallback(() => {
-    const el = mainRef.current;
-    if (!el) return;
-    const max = el.scrollHeight - el.clientHeight;
-    const pct = max > 0 ? (el.scrollTop / max) * 100 : 0;
+    const max =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
     setProgress(pct);
   }, []);
 
   useEffect(() => {
-    const el = mainRef.current;
-    if (!el) return;
-    el.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => el.removeEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll, active]);
 
   /* When changing section, scroll to top */
   useEffect(() => {
-    const el = mainRef.current;
-    if (el) el.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
     setProgress(0);
   }, [active]);
 
@@ -103,8 +98,7 @@ function App() {
           />
 
           <main
-            ref={mainRef}
-            className="flex-1 overflow-y-auto px-5 md:px-10 lg:px-16 xl:px-24 py-8 md:py-12"
+            className="flex-1 px-5 md:px-10 lg:px-16 xl:px-24 py-8 md:py-12"
             data-testid="main-content"
           >
             <div className="max-w-5xl mx-auto" data-testid="content-wrapper">
@@ -126,11 +120,11 @@ function App() {
                 onRevisitar: () => setActive("apresentacao"),
               })}
 
-              {/* PRINT-ONLY: render all sections in print mode */}
+              {/* PRINT-ONLY: render all sections in print mode (skip Section7 to avoid duplicate stateful mounts) */}
               <div className="print-only">
                 {SECTIONS.map((s) => {
                   const C = SECTION_COMPONENTS[s.id];
-                  if (!C || s.id === active) return null;
+                  if (!C || s.id === active || s.id === "fechamento") return null;
                   return (
                     <div key={s.id} className="mt-12">
                       <C onRevisitar={() => {}} />
